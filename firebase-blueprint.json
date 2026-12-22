@@ -1,0 +1,974 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile and preferences stored per authenticated UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "maxLength": 40 },
+        "fullName": { "type": "string", "maxLength": 80 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "photoStoragePath": { "type": "string", "maxLength": 260 },
+        "role": { "type": "string", "enum": ["USER", "ADMIN"] },
+        "status": { "type": "string", "enum": ["active", "suspended", "blocked", "deleted"] },
+        "statusReason": { "type": "string", "maxLength": 400 },
+        "chatDisabled": { "type": "boolean" },
+        "bio": { "type": "string", "maxLength": 300 },
+        "preferredQuality": { "type": "string", "enum": ["360p", "480p", "720p", "1080p", "Original"] },
+        "wifiOnlyDownloads": { "type": "boolean" },
+        "lastLoginAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "role", "status", "createdAt", "updatedAt"]
+    },
+    "MovieRequest": {
+      "title": "MovieRequest",
+      "description": "Private user-submitted movie or web series request record accessible only to the owner and verified admins.",
+      "type": "object",
+      "properties": {
+        "requestId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "maxLength": 80 },
+        "userPhotoURL": { "type": "string", "maxLength": 500 },
+        "contentType": { "type": "string", "enum": ["movie", "series"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "normalizedTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "releaseYear": { "type": "integer" },
+        "language": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "genre": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "posterURL": { "type": "string", "maxLength": 500 },
+        "posterStoragePath": { "type": "string", "maxLength": 260 },
+        "additionalNotes": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["Pending", "Under Review", "Approved", "Rejected", "Added to OTT HUB", "Cancelled"] },
+        "adminResponse": { "type": "string", "maxLength": 800 },
+        "linkedContentId": { "type": "string", "maxLength": 128 },
+        "voteCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requestId", "userId", "contentType", "title", "normalizedTitle", "releaseYear", "language", "status", "voteCount", "createdAt", "updatedAt"]
+    },
+    "CommunityRequest": {
+      "title": "CommunityRequest",
+      "description": "Public-safe projection of a movie/series request for community demand voting without user PII.",
+      "type": "object",
+      "properties": {
+        "requestId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "contentType": { "type": "string", "enum": ["movie", "series"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "normalizedTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "releaseYear": { "type": "integer" },
+        "language": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "genre": { "type": "string", "maxLength": 80 },
+        "posterURL": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["Pending", "Under Review", "Approved", "Rejected", "Added to OTT HUB", "Cancelled"] },
+        "linkedContentId": { "type": "string", "maxLength": 128 },
+        "voteCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requestId", "contentType", "title", "normalizedTitle", "releaseYear", "language", "status", "voteCount", "createdAt", "updatedAt"]
+    },
+    "RequestVote": {
+      "title": "RequestVote",
+      "description": "One atomic vote per authenticated user per movie request.",
+      "type": "object",
+      "properties": {
+        "voteId": { "type": "string", "maxLength": 260, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requestId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["voteId", "requestId", "userId", "createdAt"]
+    },
+    "NotificationRead": {
+      "title": "NotificationRead",
+      "description": "Per-user read marker for a broadcast or personal notification.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "notificationId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "readAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "notificationId", "readAt"]
+    },
+    "Movie": {
+      "title": "Movie",
+      "description": "Feature film catalog record with authorized streaming and optional download sources.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "originalTitle": { "type": "string", "maxLength": 160 },
+        "slug": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "shortDescription": { "type": "string", "maxLength": 400 },
+        "year": { "type": "integer" },
+        "duration": { "type": "string", "maxLength": 40 },
+        "language": { "type": "string", "maxLength": 60 },
+        "audioLanguages": { "type": "array" },
+        "subtitleLanguages": { "type": "array" },
+        "region": { "type": "string", "maxLength": 60 },
+        "rating": { "type": "number" },
+        "contentRating": { "type": "string", "maxLength": 30 },
+        "maturityRating": { "type": "string", "maxLength": 20 },
+        "genres": { "type": "array" },
+        "cast": { "type": "array" },
+        "director": { "type": "string", "maxLength": 120 },
+        "posterUrl": { "type": "string", "maxLength": 500 },
+        "bannerUrl": { "type": "string", "maxLength": 500 },
+        "accentColor": { "type": "string", "maxLength": 24 },
+        "trailerUrl": { "type": "string", "maxLength": 500 },
+        "embedUrl": { "type": "string", "maxLength": 500 },
+        "contentSource": { "type": "string", "maxLength": 120 },
+        "originalSourceUrl": { "type": "string", "maxLength": 500 },
+        "rightsStatus": { "type": "string", "enum": ["Licensed", "Authorized", "Unverified", "Disputed", "Removed"] },
+        "authorizationEvidence": { "type": "string", "maxLength": 1000 },
+        "rightsNotes": { "type": "string", "maxLength": 1000 },
+        "availabilityStatus": { "type": "string", "enum": ["active", "disabled"] },
+        "disabledAt": { "type": "string", "format": "date-time" },
+        "disabledBy": { "type": "string", "maxLength": 128 },
+        "disabledReason": { "type": "string", "maxLength": 400 },
+        "streamingSources": { "type": "array" },
+        "downloadAllowed": { "type": "boolean" },
+        "downloadSources": { "type": "array" },
+        "availabilityLabel": { "type": "string", "maxLength": 120 },
+        "scheduledReleaseAt": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "featured": { "type": "boolean" },
+        "trending": { "type": "boolean" },
+        "popular": { "type": "boolean" },
+        "views": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "year", "language", "genres", "status", "featured", "downloadAllowed", "views", "createdAt", "updatedAt"]
+    },
+    "Series": {
+      "title": "Series",
+      "description": "Web series parent record containing metadata and links to seasons and episodes.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "year": { "type": "integer" },
+        "language": { "type": "string", "maxLength": 60 },
+        "region": { "type": "string", "maxLength": 60 },
+        "rating": { "type": "number" },
+        "maturityRating": { "type": "string", "maxLength": 20 },
+        "genres": { "type": "array" },
+        "cast": { "type": "array" },
+        "director": { "type": "string", "maxLength": 120 },
+        "posterUrl": { "type": "string", "maxLength": 500 },
+        "bannerUrl": { "type": "string", "maxLength": 500 },
+        "accentColor": { "type": "string", "maxLength": 24 },
+        "trailerUrl": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "featured": { "type": "boolean" },
+        "trending": { "type": "boolean" },
+        "views": { "type": "integer" },
+        "seasonCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "year", "language", "genres", "status", "featured", "views", "seasonCount", "createdAt", "updatedAt"]
+    },
+    "Season": {
+      "title": "Season",
+      "description": "Season record linked to a web series.",
+      "type": "object",
+      "properties": {
+        "seriesId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "seasonNumber": { "type": "integer" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "year": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["seriesId", "seasonNumber", "title", "createdAt"]
+    },
+    "Episode": {
+      "title": "Episode",
+      "description": "Episode record linked to a season and series with authorized streaming sources.",
+      "type": "object",
+      "properties": {
+        "seriesId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "seasonId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "seasonNumber": { "type": "integer" },
+        "episodeNumber": { "type": "integer" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "duration": { "type": "string", "maxLength": 40 },
+        "thumbnailUrl": { "type": "string", "maxLength": 500 },
+        "embedUrl": { "type": "string", "maxLength": 500 },
+        "streamingSources": { "type": "array" },
+        "downloadAllowed": { "type": "boolean" },
+        "downloadSources": { "type": "array" },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["seriesId", "seasonId", "seasonNumber", "episodeNumber", "title", "status", "downloadAllowed", "createdAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Content category metadata for browsing and homepage curation.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "slug": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 400 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "accentColor": { "type": "string", "maxLength": 24 },
+        "order": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "order", "createdAt"]
+    },
+    "Banner": {
+      "title": "Banner",
+      "description": "Curated homepage hero banner pointing to a movie or series.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "subtitle": { "type": "string", "maxLength": 400 },
+        "ctaLabel": { "type": "string", "maxLength": 40 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "targetType": { "type": "string", "enum": ["movie", "series"] },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "scheduledAt": { "type": "string", "maxLength": 60 },
+        "order": { "type": "integer" },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "targetType", "targetId", "order", "status", "createdAt"]
+    },
+    "WatchHistoryItem": {
+      "title": "WatchHistoryItem",
+      "description": "Per-user watch history entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "itemId": { "type": "string", "maxLength": 128 },
+        "itemType": { "type": "string", "enum": ["movie", "episode"] },
+        "seriesId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 160 },
+        "subtitle": { "type": "string", "maxLength": 160 },
+        "posterUrl": { "type": "string", "maxLength": 500 },
+        "watchedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "itemId", "itemType", "title", "watchedAt"]
+    },
+    "WatchProgressItem": {
+      "title": "WatchProgressItem",
+      "description": "Per-user continue-watching progress record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "itemId": { "type": "string", "maxLength": 128 },
+        "itemType": { "type": "string", "enum": ["movie", "episode"] },
+        "seriesId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 160 },
+        "subtitle": { "type": "string", "maxLength": 160 },
+        "posterUrl": { "type": "string", "maxLength": 500 },
+        "progressSeconds": { "type": "number" },
+        "durationSeconds": { "type": "number" },
+        "progressPercent": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "itemId", "itemType", "title", "progressPercent", "updatedAt"]
+    },
+    "MyListItem": {
+      "title": "MyListItem",
+      "description": "Per-user saved movie or series bookmark.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "itemId": { "type": "string", "maxLength": 128 },
+        "itemType": { "type": "string", "enum": ["movie", "series"] },
+        "title": { "type": "string", "maxLength": 160 },
+        "posterUrl": { "type": "string", "maxLength": 500 },
+        "year": { "type": "integer" },
+        "language": { "type": "string", "maxLength": 60 },
+        "rating": { "type": "number" },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "itemId", "itemType", "title", "addedAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "Broadcast platform release notification or user-specific update.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "message": { "type": "string", "maxLength": 600 },
+        "type": { "type": "string", "enum": ["release", "episode", "announcement", "account", "request", "maintenance", "payment", "premium", "chat", "copyright"] },
+        "targetUrl": { "type": "string", "maxLength": 300 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "actorPhotoURL": { "type": "string", "maxLength": 500 },
+        "audience": { "type": "string", "enum": ["all", "selected", "group"] },
+        "status": { "type": "string", "enum": ["draft", "scheduled", "sent"] },
+        "scheduledFor": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "message", "type", "createdAt"]
+    },
+    "AdminLog": {
+      "title": "AdminLog",
+      "description": "Immutable audit log of sensitive administrative actions.",
+      "type": "object",
+      "properties": {
+        "adminUid": { "type": "string", "maxLength": 128 },
+        "adminEmail": { "type": "string", "maxLength": 180 },
+        "actorRole": { "type": "string", "maxLength": 40 },
+        "action": { "type": "string", "maxLength": 120 },
+        "targetType": { "type": "string", "maxLength": 60 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 600 },
+        "result": { "type": "string", "enum": ["success", "failure"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adminUid", "action", "targetType", "createdAt"]
+    },
+    "PlatformSettings": {
+      "title": "PlatformSettings",
+      "description": "Global platform configuration and approved embed domain allowlist.",
+      "type": "object",
+      "properties": {
+        "siteName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "tagline": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 600 },
+        "announcement": { "type": "string", "maxLength": 400 },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "faviconUrl": { "type": "string", "maxLength": 500 },
+        "contactEmail": { "type": "string", "maxLength": 180 },
+        "supportEmail": { "type": "string", "maxLength": 180 },
+        "copyrightEmail": { "type": "string", "maxLength": 180 },
+        "businessContactInfo": { "type": "string", "maxLength": 600 },
+        "websiteUrl": { "type": "string", "maxLength": 500 },
+        "registrationEnabled": { "type": "boolean" },
+        "googleLoginEnabled": { "type": "boolean" },
+        "emailLoginEnabled": { "type": "boolean" },
+        "maintenanceMode": { "type": "boolean" },
+        "maintenanceMessage": { "type": "string", "maxLength": 600 },
+        "allowAdminDuringMaintenance": { "type": "boolean" },
+        "defaultLanguage": { "type": "string", "maxLength": 40 },
+        "supportedLanguages": { "type": "array" },
+        "themeAccent": { "type": "string", "maxLength": 24 },
+        "approvedEmbedDomains": { "type": "array" },
+        "maxSimultaneousDownloads": { "type": "integer" },
+        "homepageSections": { "type": "array" },
+        "backupScheduleNotes": { "type": "string", "maxLength": 600 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["siteName", "approvedEmbedDomains", "maxSimultaneousDownloads", "updatedAt"]
+    },
+    "DownloadLogItem": {
+      "title": "DownloadLogItem",
+      "description": "Per-user download history and queue metadata for authorized media.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "itemId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 160 },
+        "thumbnailUrl": { "type": "string", "maxLength": 500 },
+        "quality": { "type": "string", "enum": ["360p", "480p", "720p", "1080p", "Original"] },
+        "fileSizeBytes": { "type": "integer" },
+        "fileName": { "type": "string", "maxLength": 200 },
+        "sourceUrl": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["downloading", "completed", "paused", "failed", "cancelled"] },
+        "progress": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "itemId", "title", "quality", "status", "progress", "updatedAt"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Multi-admin RBAC assignment record managed exclusively by Super Admins.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["SUPER_ADMIN", "ADMIN", "CONTENT_MANAGER", "USER_MANAGER", "MODERATOR", "ANALYST"] },
+        "permissions": { "type": "array" },
+        "status": { "type": "string", "enum": ["active", "suspended", "revoked"] },
+        "assignedBy": { "type": "string", "maxLength": 128 },
+        "notes": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "permissions", "status", "createdAt", "updatedAt"]
+    },
+    "HomepageSection": {
+      "title": "HomepageSection",
+      "description": "Configurable ordered homepage row with draft/publish and scheduling support.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "subtitle": { "type": "string", "maxLength": 240 },
+        "sectionType": { "type": "string", "enum": ["trending", "top10", "recent", "recommended", "popular_series", "new_releases", "most_watched", "continue_watching", "genre", "region", "custom"] },
+        "filterValue": { "type": "string", "maxLength": 80 },
+        "itemIds": { "type": "array" },
+        "layout": { "type": "string", "enum": ["poster", "landscape"] },
+        "viewAllHref": { "type": "string", "maxLength": 200 },
+        "order": { "type": "integer" },
+        "enabled": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "scheduledAt": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "sectionType", "order", "enabled", "status", "createdAt", "updatedAt"]
+    },
+    "ManagedStreamingSource": {
+      "title": "ManagedStreamingSource",
+      "description": "Authorized streaming server entry linked to a movie or episode with health tracking.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "contentType": { "type": "string", "enum": ["movie", "episode"] },
+        "contentId": { "type": "string", "maxLength": 128 },
+        "contentTitle": { "type": "string", "maxLength": 160 },
+        "sourceType": { "type": "string", "enum": ["iframe", "html5"] },
+        "url": { "type": "string", "maxLength": 600 },
+        "quality": { "type": "string", "enum": ["360p", "480p", "720p", "1080p", "Original"] },
+        "language": { "type": "string", "maxLength": 60 },
+        "audioLanguages": { "type": "array" },
+        "subtitleLanguages": { "type": "array" },
+        "priority": { "type": "integer" },
+        "preferred": { "type": "boolean" },
+        "enabled": { "type": "boolean" },
+        "healthStatus": { "type": "string", "enum": ["healthy", "warning", "error", "unchecked"] },
+        "lastError": { "type": "string", "maxLength": 400 },
+        "lastVerifiedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "contentType", "contentId", "sourceType", "url", "priority", "preferred", "enabled", "createdAt", "updatedAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Viewer rating and comment with non-destructive moderation status.",
+      "type": "object",
+      "properties": {
+        "contentType": { "type": "string", "enum": ["movie", "series"] },
+        "contentId": { "type": "string", "maxLength": 128 },
+        "contentTitle": { "type": "string", "maxLength": 160 },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "maxLength": 80 },
+        "userPhotoURL": { "type": "string", "maxLength": 500 },
+        "rating": { "type": "integer" },
+        "comment": { "type": "string", "maxLength": 1200 },
+        "moderationStatus": { "type": "string", "enum": ["visible", "hidden", "removed"] },
+        "moderationNote": { "type": "string", "maxLength": 400 },
+        "moderatedBy": { "type": "string", "maxLength": 128 },
+        "moderatedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["contentType", "contentId", "userId", "rating", "comment", "moderationStatus", "createdAt", "updatedAt"]
+    },
+    "ContentReport": {
+      "title": "ContentReport",
+      "description": "User-submitted report for abuse, spam, playback errors, or inappropriate content.",
+      "type": "object",
+      "properties": {
+        "reporterUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterEmail": { "type": "string", "maxLength": 180 },
+        "targetType": { "type": "string", "enum": ["review", "comment", "user", "playback", "content"] },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "targetLabel": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "enum": ["spam", "abuse", "playback", "inappropriate", "other"] },
+        "reason": { "type": "string", "maxLength": 800 },
+        "status": { "type": "string", "enum": ["pending", "resolved", "rejected"] },
+        "resolutionNote": { "type": "string", "maxLength": 600 },
+        "resolvedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterUid", "targetType", "targetId", "category", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "AnalyticsEvent": {
+      "title": "AnalyticsEvent",
+      "description": "Operational analytics event (views, playback errors, downloads, security events).",
+      "type": "object",
+      "properties": {
+        "eventType": { "type": "string", "enum": ["view", "download_attempt", "download_complete", "playback_error", "buffering", "admin_login", "admin_logout", "failed_login"] },
+        "userId": { "type": "string", "maxLength": 128 },
+        "contentId": { "type": "string", "maxLength": 128 },
+        "contentType": { "type": "string", "enum": ["movie", "series", "episode"] },
+        "contentTitle": { "type": "string", "maxLength": 160 },
+        "deviceCategory": { "type": "string", "enum": ["desktop", "mobile", "tablet"] },
+        "details": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["eventType", "createdAt"]
+    },
+    "BackupRecord": {
+      "title": "BackupRecord",
+      "description": "Immutable Super Admin log of backup policies, manual export notes, and restore requests.",
+      "type": "object",
+      "properties": {
+        "scope": { "type": "string", "enum": ["firestore", "storage", "full"] },
+        "triggerType": { "type": "string", "enum": ["manual_log", "scheduled_policy", "restore_request"] },
+        "destination": { "type": "string", "maxLength": 300 },
+        "scheduleCadence": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["configured", "requested", "completed", "failed"] },
+        "notes": { "type": "string", "maxLength": 600 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 180 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["scope", "triggerType", "status", "actorUid", "createdAt"]
+    },
+    "FreePreviewSettings": {
+      "title": "FreePreviewSettings",
+      "description": "Global Free Preview timer settings.",
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "defaultDurationMinutes": { "type": "integer" },
+        "applyToExistingUsage": { "type": "string", "enum": ["keep_usage"] },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["enabled", "defaultDurationMinutes", "updatedAt"]
+    },
+    "ContentPreviewOverride": {
+      "title": "ContentPreviewOverride",
+      "description": "Per-movie or per-episode Free Preview duration override.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 260 },
+        "contentId": { "type": "string", "maxLength": 128 },
+        "contentType": { "type": "string", "enum": ["movie", "episode"] },
+        "contentTitle": { "type": "string", "maxLength": 160 },
+        "enabled": { "type": "boolean" },
+        "durationMinutes": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["contentId", "contentType", "enabled", "durationMinutes", "updatedAt"]
+    },
+    "FreePreviewUsage": {
+      "title": "FreePreviewUsage",
+      "description": "Per-user per-content elapsed-session Free Preview usage.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 260 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "contentId": { "type": "string", "maxLength": 128 },
+        "contentType": { "type": "string", "enum": ["movie", "episode"] },
+        "allowedDurationSeconds": { "type": "integer" },
+        "consumedDurationSeconds": { "type": "integer" },
+        "remainingDurationSeconds": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "activeSessionId": { "type": "string", "maxLength": 128 },
+        "sessionStartedAt": { "type": "string", "format": "date-time" },
+        "lastHeartbeatAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "contentId", "contentType", "allowedDurationSeconds", "consumedDurationSeconds", "remainingDurationSeconds", "completed", "updatedAt"]
+    },
+    "MembershipPlan": {
+      "title": "MembershipPlan",
+      "description": "Configurable OTT HUB Premium membership plan.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 100 },
+        "price": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 6 },
+        "durationDays": { "type": "integer" },
+        "billingCycle": { "type": "string", "maxLength": 40 },
+        "benefits": { "type": "array" },
+        "enabled": { "type": "boolean" },
+        "isDefault": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "price", "currency", "durationDays", "billingCycle", "benefits", "enabled", "updatedAt"]
+    },
+    "UpiPaymentSettings": {
+      "title": "UpiPaymentSettings",
+      "description": "Manual UPI payment configuration with QR URL stored in Firebase Storage.",
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "upiId": { "type": "string", "maxLength": 120 },
+        "qrCodeURL": { "type": "string", "maxLength": 500 },
+        "qrStoragePath": { "type": "string", "maxLength": 260 },
+        "accountDisplayName": { "type": "string", "maxLength": 100 },
+        "instructions": { "type": "string", "maxLength": 1200 },
+        "acceptedAmount": { "type": "number" },
+        "membershipDurationDays": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["enabled", "upiId", "qrCodeURL", "acceptedAmount", "membershipDurationDays", "updatedAt"]
+    },
+    "PaymentRequest": {
+      "title": "PaymentRequest",
+      "description": "User-submitted manual UPI payment verification request.",
+      "type": "object",
+      "properties": {
+        "paymentRequestId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "userName": { "type": "string", "maxLength": 80 },
+        "userEmail": { "type": "string", "maxLength": 180 },
+        "planId": { "type": "string", "maxLength": 128 },
+        "planName": { "type": "string", "maxLength": 100 },
+        "durationDays": { "type": "integer" },
+        "transactionId": { "type": "string", "maxLength": 64 },
+        "normalizedTransactionId": { "type": "string", "maxLength": 64 },
+        "amountPaid": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 6 },
+        "paymentDate": { "type": "string", "maxLength": 40 },
+        "screenshotURL": { "type": "string", "maxLength": 500 },
+        "screenshotStoragePath": { "type": "string", "maxLength": 260 },
+        "note": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["Pending", "Under Review", "Approved", "Rejected", "Refunded"] },
+        "adminNote": { "type": "string", "maxLength": 600 },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "reviewedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["paymentRequestId", "userId", "planId", "planName", "durationDays", "transactionId", "normalizedTransactionId", "amountPaid", "currency", "paymentDate", "status", "createdAt", "updatedAt"]
+    },
+    "UsedTransaction": {
+      "title": "UsedTransaction",
+      "description": "Unique UTR / Transaction ID lock preventing duplicate payment approvals.",
+      "type": "object",
+      "properties": {
+        "paymentRequestId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["reserved", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["paymentRequestId", "userId", "status", "createdAt"]
+    },
+    "UserMembership": {
+      "title": "UserMembership",
+      "description": "Authoritative subscription entitlement record writable only by admins or trusted Cloud Functions.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "planId": { "type": "string", "maxLength": 128 },
+        "planName": { "type": "string", "maxLength": 100 },
+        "status": { "type": "string", "enum": ["active", "expired", "suspended", "revoked"] },
+        "source": { "type": "string", "enum": ["PAID_UPI", "ADMIN_GRANT"] },
+        "paymentAmount": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 6 },
+        "paymentRequestId": { "type": "string", "maxLength": 128 },
+        "grantingAdminId": { "type": "string", "maxLength": 128 },
+        "grantReason": { "type": "string", "maxLength": 300 },
+        "adminNote": { "type": "string", "maxLength": 500 },
+        "startDate": { "type": "string", "format": "date-time" },
+        "expiryDate": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "planId", "planName", "status", "source", "paymentAmount", "currency", "startDate", "expiryDate", "updatedAt"]
+    },
+    "MonetizationLog": {
+      "title": "MonetizationLog",
+      "description": "Immutable append-only audit trail for monetization, timer, UPI, payment, and grant actions.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 180 },
+        "actorRole": { "type": "string", "maxLength": 40 },
+        "action": { "type": "string", "maxLength": 120 },
+        "targetUserId": { "type": "string", "maxLength": 128 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "reason": { "type": "string", "maxLength": 300 },
+        "details": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "action", "createdAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Public-safe searchable profile projection containing zero private PII (no email/phone).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "usernameLower": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "displayNameLower": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "bio": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "chatDisabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "usernameLower", "displayName", "displayNameLower", "status", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "One-to-one private chat thread strictly scoped to its two participantIds.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string", "maxLength": 260, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "participantIds": { "type": "array" },
+        "participants": { "type": "object" },
+        "lastMessage": { "type": "string", "maxLength": 500 },
+        "lastMessageType": { "type": "string", "enum": ["text", "movie", "series"] },
+        "lastSenderId": { "type": "string", "maxLength": 128 },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "unreadCount": { "type": "object" },
+        "deletedBy": { "type": "object" },
+        "clearedAt": { "type": "object" },
+        "typing": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "participantIds", "participants", "lastMessage", "lastMessageType", "lastSenderId", "unreadCount", "lastMessageAt", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual message inside a private conversation subcollection.",
+      "type": "object",
+      "properties": {
+        "messageId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "conversationId": { "type": "string", "maxLength": 260, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "receiverId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "messageType": { "type": "string", "enum": ["text", "movie", "series"] },
+        "text": { "type": "string", "maxLength": 2000 },
+        "sharedContentId": { "type": "string", "maxLength": 128 },
+        "sharedContentType": { "type": "string", "enum": ["movie", "series"] },
+        "sharedContent": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "deliveredAt": { "type": "string", "format": "date-time" },
+        "seenAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["messageId", "conversationId", "senderId", "receiverId", "messageType", "text", "createdAt"]
+    },
+    "UserBlock": {
+      "title": "UserBlock",
+      "description": "Directional user block record preventing chat messaging between blocked users.",
+      "type": "object",
+      "properties": {
+        "blockId": { "type": "string", "maxLength": 260, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "blockerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "blockedUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "blockedDisplayName": { "type": "string", "maxLength": 80 },
+        "blockedUsername": { "type": "string", "maxLength": 40 },
+        "blockedPhotoURL": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["blockId", "blockerUid", "blockedUid", "createdAt"]
+    },
+    "UserReport": {
+      "title": "UserReport",
+      "description": "Authorized moderation report referencing a user or reported message snippet.",
+      "type": "object",
+      "properties": {
+        "reportId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reportedUserId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reportedDisplayName": { "type": "string", "maxLength": 80 },
+        "conversationId": { "type": "string", "maxLength": 260 },
+        "messageId": { "type": "string", "maxLength": 128 },
+        "reportedMessageSnippet": { "type": "string", "maxLength": 600 },
+        "category": { "type": "string", "enum": ["spam", "abuse", "harassment", "inappropriate", "scam", "other"] },
+        "reason": { "type": "string", "maxLength": 800 },
+        "status": { "type": "string", "enum": ["pending", "reviewing", "resolved", "dismissed"] },
+        "adminNote": { "type": "string", "maxLength": 600 },
+        "resolvedBy": { "type": "string", "maxLength": 128 },
+        "resolvedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reportId", "reporterUid", "reportedUserId", "category", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "UserPresence": {
+      "title": "UserPresence",
+      "description": "Online presence and last-seen visibility settings per user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "online": { "type": "boolean" },
+        "lastSeen": { "type": "string", "format": "date-time" },
+        "showOnlineStatus": { "type": "boolean" },
+        "showLastSeen": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "online", "showOnlineStatus", "showLastSeen", "updatedAt"]
+    },
+    "UserNotificationSettings": {
+      "title": "UserNotificationSettings",
+      "description": "Per-user chat notification preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chatMessages": { "type": "boolean" },
+        "movieShares": { "type": "boolean" },
+        "soundEnabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "chatMessages", "movieShares", "soundEnabled", "updatedAt"]
+    },
+    "ChatSettings": {
+      "title": "ChatSettings",
+      "description": "Global platform chat limits, rate limits, and feature flags.",
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "maxMessageLength": { "type": "integer" },
+        "cooldownSeconds": { "type": "integer" },
+        "maxMessagesPerMinute": { "type": "integer" },
+        "allowMovieSharing": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["enabled", "maxMessageLength", "cooldownSeconds", "maxMessagesPerMinute", "allowMovieSharing", "updatedAt"]
+    },
+    "ChatRateLimit": {
+      "title": "ChatRateLimit",
+      "description": "Server-validated per-user anti-spam rate limit tracker updated atomically with messages.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "windowStart": { "type": "string", "format": "date-time" },
+        "countInWindow": { "type": "integer" },
+        "lastMessageAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "windowStart", "countInWindow", "lastMessageAt"]
+    },
+    "ChatModerationLog": {
+      "title": "ChatModerationLog",
+      "description": "Immutable audit log for chat moderation, settings, and suspension actions.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 180 },
+        "actorRole": { "type": "string", "maxLength": 40 },
+        "action": { "type": "string", "maxLength": 120 },
+        "targetUserId": { "type": "string", "maxLength": 128 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "reason": { "type": "string", "maxLength": 300 },
+        "details": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "action", "createdAt"]
+    },
+    "CopyrightComplaint": {
+      "title": "CopyrightComplaint",
+      "description": "Publicly submitted copyright infringement complaint accessible only to authorized legal/copyright admins and signed-in submitters.",
+      "type": "object",
+      "properties": {
+        "complaintId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "submitterUid": { "type": "string", "maxLength": 128 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "representativeRole": { "type": "string", "enum": ["owner", "authorized_agent"] },
+        "originalWork": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "disputedUrl": { "type": "string", "maxLength": 500 },
+        "linkedMovieId": { "type": "string", "maxLength": 128 },
+        "ownershipProofText": { "type": "string", "minLength": 10, "maxLength": 1500 },
+        "evidenceFileURL": { "type": "string", "maxLength": 500 },
+        "evidenceFilePath": { "type": "string", "maxLength": 260 },
+        "evidenceFileName": { "type": "string", "maxLength": 180 },
+        "details": { "type": "string", "minLength": 20, "maxLength": 3000 },
+        "declarationAccepted": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["Submitted", "Under Review", "Action Required", "Resolved", "Rejected"] },
+        "internalNotes": { "type": "string", "maxLength": 2000 },
+        "decisionSummary": { "type": "string", "maxLength": 1000 },
+        "complainantNotifiedAt": { "type": "string", "format": "date-time" },
+        "actionBy": { "type": "string", "maxLength": 128 },
+        "actionByEmail": { "type": "string", "maxLength": 180 },
+        "actionAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["complaintId", "fullName", "email", "representativeRole", "originalWork", "disputedUrl", "ownershipProofText", "details", "declarationAccepted", "status", "createdAt", "updatedAt"]
+    },
+    "CopyrightComplaintStatus": {
+      "title": "CopyrightComplaintStatus",
+      "description": "Zero-PII status tracking document allowing anyone with the exact Complaint ID to check resolution progress without exposing personal details.",
+      "type": "object",
+      "properties": {
+        "complaintId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["Submitted", "Under Review", "Action Required", "Resolved", "Rejected"] },
+        "publicNote": { "type": "string", "maxLength": 500 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["complaintId", "status", "updatedAt"]
+    },
+    "LegalAuditLog": {
+      "title": "LegalAuditLog",
+      "description": "Immutable audit trail for copyright complaint handling, emergency content removal, rights updates, and legal contact changes.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 180 },
+        "actorRole": { "type": "string", "maxLength": 40 },
+        "action": { "type": "string", "maxLength": 120 },
+        "targetType": { "type": "string", "enum": ["movie", "complaint", "settings"] },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 800 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "action", "targetType", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Legacy server-managed admin UID registry." },
+    "/adminRoles/{uid}": { "schema": { "$ref": "#/entities/AdminRole" }, "description": "Multi-admin RBAC assignments managed by Super Admins." },
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Private user account profiles." },
+    "/movieRequests/{requestId}": { "schema": { "$ref": "#/entities/MovieRequest" }, "description": "Private user movie and web series requests." },
+    "/communityRequests/{requestId}": { "schema": { "$ref": "#/entities/CommunityRequest" }, "description": "Non-PII public projection of requests for community voting." },
+    "/requestVotes/{voteId}": { "schema": { "$ref": "#/entities/RequestVote" }, "description": "One atomic vote per user per request." },
+    "/notificationReads/{entryId}": { "schema": { "$ref": "#/entities/NotificationRead" }, "description": "Per-user notification read states." },
+    "/movies/{movieId}": { "schema": { "$ref": "#/entities/Movie" }, "description": "Movies catalog." },
+    "/series/{seriesId}": { "schema": { "$ref": "#/entities/Series" }, "description": "Web series catalog." },
+    "/seasons/{seasonId}": { "schema": { "$ref": "#/entities/Season" }, "description": "Series seasons." },
+    "/episodes/{episodeId}": { "schema": { "$ref": "#/entities/Episode" }, "description": "Series episodes." },
+    "/categories/{categoryId}": { "schema": { "$ref": "#/entities/Category" }, "description": "Content categories." },
+    "/banners/{bannerId}": { "schema": { "$ref": "#/entities/Banner" }, "description": "Homepage hero banners." },
+    "/homepageSections/{sectionId}": { "schema": { "$ref": "#/entities/HomepageSection" }, "description": "Ordered homepage carousels." },
+    "/streamingSources/{sourceId}": { "schema": { "$ref": "#/entities/ManagedStreamingSource" }, "description": "Managed authorized streaming sources." },
+    "/reviews/{reviewId}": { "schema": { "$ref": "#/entities/Review" }, "description": "User reviews and ratings." },
+    "/contentReports/{reportId}": { "schema": { "$ref": "#/entities/ContentReport" }, "description": "Content and playback reports." },
+    "/analyticsEvents/{eventId}": { "schema": { "$ref": "#/entities/AnalyticsEvent" }, "description": "Operational analytics and security events." },
+    "/backupRecords/{recordId}": { "schema": { "$ref": "#/entities/BackupRecord" }, "description": "Backup policy and restore request logs." },
+    "/watchHistory/{entryId}": { "schema": { "$ref": "#/entities/WatchHistoryItem" }, "description": "Private user watch history." },
+    "/watchProgress/{entryId}": { "schema": { "$ref": "#/entities/WatchProgressItem" }, "description": "Private continue watching records." },
+    "/myList/{entryId}": { "schema": { "$ref": "#/entities/MyListItem" }, "description": "Private saved user watchlist." },
+    "/notifications/{notifId}": { "schema": { "$ref": "#/entities/NotificationItem" }, "description": "Broadcast and user notifications." },
+    "/adminLogs/{logId}": { "schema": { "$ref": "#/entities/AdminLog" }, "description": "Immutable admin audit logs." },
+    "/platformSettings/{settingId}": { "schema": { "$ref": "#/entities/PlatformSettings" }, "description": "Platform configuration and allowlisted embed domains." },
+    "/downloadLogs/{entryId}": { "schema": { "$ref": "#/entities/DownloadLogItem" }, "description": "Per-user download history and queue metadata." },
+    "/monetizationSettings/{docId}": { "schema": { "$ref": "#/entities/FreePreviewSettings" }, "description": "Global Free Preview timer configuration." },
+    "/contentPreviewOverrides/{overrideId}": { "schema": { "$ref": "#/entities/ContentPreviewOverride" }, "description": "Per-movie and per-episode Free Preview overrides." },
+    "/freePreviewUsage/{usageId}": { "schema": { "$ref": "#/entities/FreePreviewUsage" }, "description": "Per-user per-content elapsed-session Free Preview usage." },
+    "/membershipPlans/{planId}": { "schema": { "$ref": "#/entities/MembershipPlan" }, "description": "Configurable Premium membership plans." },
+    "/paymentSettings/{docId}": { "schema": { "$ref": "#/entities/UpiPaymentSettings" }, "description": "Manual UPI & QR payment settings." },
+    "/paymentRequests/{requestId}": { "schema": { "$ref": "#/entities/PaymentRequest" }, "description": "User manual UPI payment submissions." },
+    "/usedTransactions/{txId}": { "schema": { "$ref": "#/entities/UsedTransaction" }, "description": "Global duplicate UTR lock registry." },
+    "/memberships/{userId}": { "schema": { "$ref": "#/entities/UserMembership" }, "description": "Authoritative user membership entitlement." },
+    "/monetizationLogs/{logId}": { "schema": { "$ref": "#/entities/MonetizationLog" }, "description": "Immutable monetization audit log." },
+    "/publicProfiles/{userId}": { "schema": { "$ref": "#/entities/PublicProfile" }, "description": "Public-safe searchable user profiles with zero PII." },
+    "/conversations/{conversationId}": { "schema": { "$ref": "#/entities/Conversation" }, "description": "Private 1-to-1 user chat conversations." },
+    "/conversations/{conversationId}/messages/{messageId}": { "schema": { "$ref": "#/entities/ChatMessage" }, "description": "Private conversation messages subcollection." },
+    "/userBlocks/{blockId}": { "schema": { "$ref": "#/entities/UserBlock" }, "description": "Directional user block registry." },
+    "/userReports/{reportId}": { "schema": { "$ref": "#/entities/UserReport" }, "description": "Authorized user and reported message reports." },
+    "/userPresence/{userId}": { "schema": { "$ref": "#/entities/UserPresence" }, "description": "User online/last-seen presence respecting privacy settings." },
+    "/userNotificationSettings/{userId}": { "schema": { "$ref": "#/entities/UserNotificationSettings" }, "description": "Per-user chat notification preferences." },
+    "/chatSettings/{docId}": { "schema": { "$ref": "#/entities/ChatSettings" }, "description": "Global admin chat settings and rate limits." },
+    "/chatRateLimits/{userId}": { "schema": { "$ref": "#/entities/ChatRateLimit" }, "description": "Per-user server-enforced message rate limits." },
+    "/chatModerationLogs/{logId}": { "schema": { "$ref": "#/entities/ChatModerationLog" }, "description": "Immutable chat moderation audit logs." },
+    "/copyrightComplaints/{complaintId}": { "schema": { "$ref": "#/entities/CopyrightComplaint" }, "description": "Publicly submitted copyright infringement complaints." },
+    "/copyrightComplaintStatus/{complaintId}": { "schema": { "$ref": "#/entities/CopyrightComplaintStatus" }, "description": "Zero-PII status tracking projection for copyright complaints." },
+    "/legalAuditLogs/{logId}": { "schema": { "$ref": "#/entities/LegalAuditLog" }, "description": "Immutable legal, copyright, and content-rights audit logs." }
+  }
+}

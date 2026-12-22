@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /profile
+Disallow: /downloads
+Disallow: /my-list
+Disallow: /history
+Sitemap: /sitemap.xml

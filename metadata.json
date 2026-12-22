@@ -1,0 +1,6 @@
+{
+  "name": "OTT HUB",
+  "description": "OTT HUB — Your Entertainment. Your Universe. A cinematic OTT streaming platform with Firebase authentication, catalog management, authorized video streaming, download management, and a protected admin studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

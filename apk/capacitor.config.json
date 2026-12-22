@@ -1,0 +1,12 @@
+{
+  "appId": "com.otthub.app",
+  "appName": "OTT HUB",
+  "webDir": "../dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#09090F"
+  }
+}

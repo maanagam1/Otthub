@@ -1,0 +1,93 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email_verified == true &&
+        request.auth.token.email == 'rkmaan121@gmail.com'
+      );
+    }
+
+    function isValidImageUpload() {
+      return request.resource != null
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|jpg|png|webp)');
+    }
+
+    // Public catalog artwork (read by all, uploaded by verified admins only)
+    match /posters/{allPaths=**} {
+      allow read: if true;
+      allow create, update: if isAdmin() && request.resource.size <= 10 * 1024 * 1024 && request.resource.contentType.matches('image/(jpeg|jpg|png|webp)');
+      allow delete: if isAdmin();
+    }
+
+    match /banners/{allPaths=**} {
+      allow read: if true;
+      allow create, update: if isAdmin() && request.resource.size <= 15 * 1024 * 1024 && request.resource.contentType.matches('image/(jpeg|jpg|png|webp)');
+      allow delete: if isAdmin();
+    }
+
+    match /categories/{allPaths=**} {
+      allow read: if true;
+      allow create, update: if isAdmin() && request.resource.size <= 8 * 1024 * 1024 && request.resource.contentType.matches('image/(jpeg|jpg|png|webp)');
+      allow delete: if isAdmin();
+    }
+
+    // User profile pictures (owner-only write/delete, 5MB JPG/PNG/WEBP max)
+    match /profilePictures/{userId}/{allPaths=**} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && request.auth.uid == userId && isValidImageUpload();
+      allow delete: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+    }
+
+    // Legacy avatar path preserved for backwards compatibility
+    match /avatars/{userId}/{allPaths=**} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && request.auth.uid == userId && isValidImageUpload();
+      allow delete: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+    }
+
+    // Optional movie/series request posters (owner-only write, owner/admin read & delete, 5MB JPG/PNG/WEBP max)
+    match /movieRequests/{userId}/{requestId}/{allPaths=**} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow create, update: if isSignedIn() && request.auth.uid == userId && isValidImageUpload();
+      allow delete: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+    }
+
+    // Admin UPI QR Code image (read by signed-in users, write/delete by verified admins only, 5MB max)
+    match /paymentSettings/{allPaths=**} {
+      allow read: if isSignedIn();
+      allow create, update: if isAdmin() && isValidImageUpload();
+      allow delete: if isAdmin();
+    }
+
+    // User UPI Payment Screenshots (owner upload only, owner/admin read, admin delete, 5MB max)
+    match /paymentScreenshots/{userId}/{paymentRequestId}/{allPaths=**} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow create, update: if isSignedIn() && request.auth.uid == userId && isValidImageUpload();
+      allow delete: if isAdmin();
+    }
+
+    // Copyright complaint ownership/authorization evidence (5MB PDF or image max, owner upload, owner/admin read)
+    match /copyrightEvidence/{userId}/{complaintId}/{allPaths=**} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow create, update: if isSignedIn()
+        && request.auth.uid == userId
+        && request.resource != null
+        && request.resource.size <= 5 * 1024 * 1024
+        && (
+          request.resource.contentType == 'application/pdf'
+          || request.resource.contentType.matches('image/(jpeg|jpg|png|webp)')
+        );
+      allow delete: if isAdmin();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

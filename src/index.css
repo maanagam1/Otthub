@@ -1,0 +1,101 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --color-obsidian: #080A10;
+  --color-surface: #0F131C;
+  --color-surface-elevated: #151A26;
+  --color-surface-hover: #1C2232;
+  --color-violet-accent: #8B5CF6;
+  --color-crimson-accent: #E50914;
+}
+
+:root {
+  color-scheme: dark;
+  --bg-canvas: #080A10;
+  --bg-surface: #0F131C;
+  --bg-elevated: #151A26;
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --text-primary: #FFFFFF;
+  --text-secondary: #9CA3AF;
+  --text-muted: #71788E;
+  --accent-violet: #8B5CF6;
+  --accent-crimson: #E50914;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  scroll-behavior: smooth;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080A10;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #23283A;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #363E57;
+}
+
+/* Hide scrollbars cleanly for carousels */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Subtle glassmorphic top bar */
+.glass-nav {
+  background: rgba(8, 10, 16, 0.84);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* Measured contrast scrims */
+.hero-scrim-left {
+  background: linear-gradient(90deg, rgba(8, 10, 16, 0.96) 0%, rgba(8, 10, 16, 0.82) 38%, rgba(8, 10, 16, 0.25) 72%, rgba(8, 10, 16, 0.08) 100%);
+}
+
+.hero-scrim-bottom {
+  background: linear-gradient(0deg, #080A10 0%, rgba(8, 10, 16, 0.78) 28%, rgba(8, 10, 16, 0.0) 100%);
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
